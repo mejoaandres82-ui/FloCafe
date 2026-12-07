@@ -57,13 +57,6 @@ jobs:
       - name: Audit backend dependencies
         run: npm audit --audit-level=high
 
-      # TEMPORARY: materialize the scoped tar 8 override in the lockfile on a disposable runner.
-      - name: Temporary tar 8 override lockfile diagnostic
-        if: always()
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit
-          npm audit --audit-level=high || true
-          git diff -- package-lock.json
 
       - name: Install frontend dependencies
         working-directory: frontend
