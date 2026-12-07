@@ -37,6 +37,7 @@ import {
   upsertProduct,
 } from '../services/integrations/menu-sync';
 import { buildOpenApi, type ApiRoute } from '../services/integrations/openapi';
+import { postSupplyMovement } from '../services/integrations/supply-postings';
 import {
   createOrder,
   payOrder,
@@ -77,7 +78,13 @@ type ApiRequest = Request & {
 type Reader = (req: ApiRequest, key: VerifiedKey, res: Response) => unknown;
 type Writer = (context: WriteContext, req: ApiRequest) => unknown | Promise<unknown>;
 
-type Route = ApiRoute & ({ method: 'get'; read: Reader } | { write: Writer; created?: boolean });
+type AtomicReply = { status: number; body: unknown; replayed: boolean };
+type AtomicWriter = (context: WriteContext, req: ApiRequest) => AtomicReply;
+type Route = ApiRoute & (
+  | { method: 'get'; read: Reader; atomic?: false }
+  | { write: Writer; created?: boolean; atomic?: false }
+  | { write: AtomicWriter; created?: boolean; atomic: true }
+);
 
 const text = { type: 'string' };
 const number = { type: 'number' };
@@ -166,6 +173,26 @@ export const INTEGRATION_ROUTES: readonly Route[] = [
     summary: 'Stock levels',
     query: pageQuery,
     read: (req) => listStock(parsePage(req.query)),
+  },
+  {
+    method: 'post',
+    path: '/supplies/:id/movements',
+    scope: 'supplies:write',
+    summary: 'Record an idempotent external supply receipt or supplier return',
+    created: true,
+    atomic: true,
+    idempotencyMode: 'transactional-ledger-v1',
+    durableLedgerReference: 'integration_supply_posting',
+    body: {
+      movement_type: { type: 'string', enum: ['receive', 'adjustment'] },
+      quantity: number,
+      unit: text,
+      currency: { type: 'string', minLength: 3, maxLength: 3 },
+      total_cost_minor: { type: 'integer', minimum: 0 },
+      credit_total_minor: { type: 'integer', minimum: 0 },
+    },
+    required: ['movement_type', 'quantity', 'unit', 'currency'],
+    write: (context, req) => postSupplyMovement(context, id(req), req.body),
   },
   {
     method: 'get',
@@ -476,6 +503,11 @@ function serve(route: Route) {
         userId: request.apiUserId!,
         idempotencyKey,
       };
+      if (route.atomic) {
+        // The synchronous writer owns one SQLite transaction for claim, ledger,
+        // audit and exact response persistence. Do not wrap it in runIdempotent.
+        return Promise.resolve(route.write(context, request));
+      }
       return runIdempotent(
         key.id,
         idempotencyKey,
