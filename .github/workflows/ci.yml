@@ -62,8 +62,8 @@ jobs:
         if: always()
         run: |
           npm install --package-lock-only --ignore-scripts --no-audit
-          npm explain node-gyp
-          npm explain tar
+          npm explain node-gyp || true
+          npm explain tar || true
           npm audit --audit-level=high || true
           git diff -- package-lock.json
 
