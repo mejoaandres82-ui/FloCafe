@@ -57,18 +57,13 @@ jobs:
       - name: Audit backend dependencies
         run: npm audit --audit-level=high
 
-      # TEMPORARY: preview lockfile-only security remediation; never commit runner changes.
-      - name: Temporary npm audit remediation diagnostic
+      # TEMPORARY: materialize the scoped tar 8 override in the lockfile on a disposable runner.
+      - name: Temporary tar 8 override lockfile diagnostic
         if: always()
         run: |
-          npm explain tar || true
-          git checkout -- package-lock.json
-          npm audit fix --force --package-lock-only || true
+          npm install --package-lock-only --ignore-scripts --no-audit
           npm audit --audit-level=high || true
           git diff -- package-lock.json
-          npm ci --prefix frontend
-          npm audit --audit-level=high --prefix frontend || true
-          git diff -- frontend/package-lock.json
 
       - name: Install frontend dependencies
         working-directory: frontend
