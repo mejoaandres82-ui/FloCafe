@@ -23,7 +23,7 @@ jobs:
   # 1. Dependency Review (Security)
   dependency-review:
     name: Security & Dependency Review
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.repository.fork != true
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -31,6 +31,39 @@ jobs:
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
+
+  # Dependency Review's API rejects fork repositories. Keep its full diff review
+  # for normal repositories and run a fork-safe audit against both lockfiles here.
+  dependency-audit-npm:
+    name: Dependency Audit (npm, fork-safe)
+    if: github.event_name == 'pull_request' && github.event.repository.fork == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Audit backend dependencies
+        run: npm audit --audit-level=high
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Audit frontend dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=high
 
   # 2. Path Filtering
   changes:
