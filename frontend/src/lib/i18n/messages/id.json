@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "Mencatat pembayaran yang diterima di tempat lain",
     "scopeInventoryRead": "Membaca stok",
     "scopeInventoryWrite": "Mengubah stok",
+    "scopeSuppliesWrite": "Catat penerimaan dan retur pemasok",
     "scopeCustomersRead": "Membaca data pelanggan",
     "scopeTablesRead": "Membaca meja",
     "scopeEventsRead": "Membaca umpan perubahan",

@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "Ghi nhận thanh toán đã thu ở nơi khác",
     "scopeInventoryRead": "Đọc tồn kho",
     "scopeInventoryWrite": "Sửa tồn kho",
+    "scopeSuppliesWrite": "Ghi nhận hàng nhận và hàng trả lại cho nhà cung cấp",
     "scopeCustomersRead": "Đọc thông tin khách hàng",
     "scopeTablesRead": "Đọc danh sách bàn",
     "scopeEventsRead": "Đọc dòng thay đổi",

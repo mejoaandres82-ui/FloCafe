@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "अन्यत्र लिइएको भुक्तानी दर्ता गर्ने",
     "scopeInventoryRead": "मौज्दात पढ्ने",
     "scopeInventoryWrite": "मौज्दात बदल्ने",
+    "scopeSuppliesWrite": "आपूर्तिकर्ताबाट प्राप्ति र फिर्ता अभिलेख गर्नुहोस्",
     "scopeCustomersRead": "ग्राहक विवरण पढ्ने",
     "scopeTablesRead": "टेबल पढ्ने",
     "scopeEventsRead": "परिवर्तन सूची पढ्ने",

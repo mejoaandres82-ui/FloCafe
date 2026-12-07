@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "Nyathet bayaran sing ditampa ing papan liya",
     "scopeInventoryRead": "Maca stok",
     "scopeInventoryWrite": "Ngowahi stok",
+    "scopeSuppliesWrite": "Cathet panriman lan pengembalian marang pemasok",
     "scopeCustomersRead": "Maca data pelanggan",
     "scopeTablesRead": "Maca meja",
     "scopeEventsRead": "Maca daftar owah-owahan",

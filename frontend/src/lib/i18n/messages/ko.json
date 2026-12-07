@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "다른 곳에서 받은 결제 기록",
     "scopeInventoryRead": "재고 읽기",
     "scopeInventoryWrite": "재고 변경",
+    "scopeSuppliesWrite": "공급업체 입고 및 반품 기록",
     "scopeCustomersRead": "고객 정보 읽기",
     "scopeTablesRead": "테이블 읽기",
     "scopeEventsRead": "변경 내역 읽기",

@@ -27,6 +27,7 @@ const SCOPE_LABELS = {
   'payments:record': 'scopePaymentsRecord',
   'inventory:read': 'scopeInventoryRead',
   'inventory:write': 'scopeInventoryWrite',
+  'supplies:write': 'scopeSuppliesWrite',
   'customers:read': 'scopeCustomersRead',
   'tables:read': 'scopeTablesRead',
   'events:read': 'scopeEventsRead',

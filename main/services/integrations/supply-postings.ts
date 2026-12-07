@@ -215,7 +215,7 @@ export function postSupplyMovement(
       throw new IntegrationError(
         422,
         'supply_unit_mismatch',
-        'Movement unit must equal the supply base unit; implicit conversion is not accepted for external procurement postings',
+        'Movement unit must match the supply base unit; implicit conversion is not allowed',
         {
           expected_unit: supply.base_unit,
           supplied_unit: unit,

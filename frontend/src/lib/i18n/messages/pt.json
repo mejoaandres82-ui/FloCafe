@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "Registrar pagamentos recebidos em outro lugar",
     "scopeInventoryRead": "Ler estoque",
     "scopeInventoryWrite": "Alterar estoque",
+    "scopeSuppliesWrite": "Registrar recebimentos e devoluções a fornecedores",
     "scopeCustomersRead": "Ler dados de clientes",
     "scopeTablesRead": "Ler mesas",
     "scopeEventsRead": "Ler o registro de alterações",

@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "Itala ang bayad na tinanggap sa iba",
     "scopeInventoryRead": "Basahin ang stock",
     "scopeInventoryWrite": "Baguhin ang stock",
+    "scopeSuppliesWrite": "Itala ang mga resibo at pagbabalik sa mga supplier",
     "scopeCustomersRead": "Basahin ang detalye ng customer",
     "scopeTablesRead": "Basahin ang mga mesa",
     "scopeEventsRead": "Basahin ang talaan ng pagbabago",

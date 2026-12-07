@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "Anderswo kassierte Zahlungen erfassen",
     "scopeInventoryRead": "Bestand lesen",
     "scopeInventoryWrite": "Bestand ändern",
+    "scopeSuppliesWrite": "Lieferanteneingänge und -rückgaben erfassen",
     "scopeCustomersRead": "Kundendaten lesen",
     "scopeTablesRead": "Tische lesen",
     "scopeEventsRead": "Änderungsprotokoll abrufen",

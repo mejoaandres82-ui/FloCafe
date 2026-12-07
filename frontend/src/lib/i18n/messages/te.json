@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "వేరేచోట తీసుకున్న చెల్లింపులు నమోదు చేయడం",
     "scopeInventoryRead": "స్టాక్ చదవడం",
     "scopeInventoryWrite": "స్టాక్ మార్చడం",
+    "scopeSuppliesWrite": "సరఫరాదారుల నుంచి వచ్చిన సరుకులు, తిరిగి పంపిన వాటిని నమోదు చేయండి",
     "scopeCustomersRead": "కస్టమర్ వివరాలు చదవడం",
     "scopeTablesRead": "టేబుళ్లు చదవడం",
     "scopeEventsRead": "మార్పుల జాబితా చదవడం",

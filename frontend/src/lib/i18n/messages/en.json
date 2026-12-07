@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "Record payments taken elsewhere",
     "scopeInventoryRead": "Read stock",
     "scopeInventoryWrite": "Change stock",
+    "scopeSuppliesWrite": "Record supplier receipts and returns",
     "scopeCustomersRead": "Read customer details",
     "scopeTablesRead": "Read tables",
     "scopeEventsRead": "Read the change feed",

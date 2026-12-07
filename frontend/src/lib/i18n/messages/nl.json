@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "Elders ontvangen betalingen vastleggen",
     "scopeInventoryRead": "Voorraad lezen",
     "scopeInventoryWrite": "Voorraad wijzigen",
+    "scopeSuppliesWrite": "Ontvangsten en retouren bij leveranciers registreren",
     "scopeCustomersRead": "Klantgegevens lezen",
     "scopeTablesRead": "Tafels lezen",
     "scopeEventsRead": "Wijzigingenoverzicht lezen",

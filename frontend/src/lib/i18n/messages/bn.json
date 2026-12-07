@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "অন্যত্র নেওয়া পেমেন্ট নথিভুক্ত করা",
     "scopeInventoryRead": "স্টক পড়া",
     "scopeInventoryWrite": "স্টক বদলানো",
+    "scopeSuppliesWrite": "সরবরাহকারীর পণ্য গ্রহণ ও ফেরত নথিভুক্ত করুন",
     "scopeCustomersRead": "গ্রাহকের তথ্য পড়া",
     "scopeTablesRead": "টেবিল পড়া",
     "scopeEventsRead": "পরিবর্তনের ফিড পড়া",

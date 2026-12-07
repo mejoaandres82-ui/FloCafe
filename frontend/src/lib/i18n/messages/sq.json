@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "Të regjistrojë pagesa të marra gjetkë",
     "scopeInventoryRead": "Të lexojë stokun",
     "scopeInventoryWrite": "Të ndryshojë stokun",
+    "scopeSuppliesWrite": "Regjistro marrjet dhe kthimet te furnitorët",
     "scopeCustomersRead": "Të lexojë të dhënat e klientëve",
     "scopeTablesRead": "Të lexojë tavolinat",
     "scopeEventsRead": "Të lexojë listën e ndryshimeve",

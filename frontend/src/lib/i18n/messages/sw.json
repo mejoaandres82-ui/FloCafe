@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "Kurekodi malipo yaliyopokelewa kwingine",
     "scopeInventoryRead": "Kusoma bidhaa ghalani",
     "scopeInventoryWrite": "Kubadilisha bidhaa ghalani",
+    "scopeSuppliesWrite": "Rekodi upokeaji na marejesho kwa wasambazaji",
     "scopeCustomersRead": "Kusoma taarifa za wateja",
     "scopeTablesRead": "Kusoma meza",
     "scopeEventsRead": "Kusoma orodha ya mabadiliko",

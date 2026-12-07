@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "ثبت پرداخت‌های دریافت‌شده در جای دیگر",
     "scopeInventoryRead": "خواندن موجودی",
     "scopeInventoryWrite": "تغییر موجودی",
+    "scopeSuppliesWrite": "ثبت دریافت و مرجوعی به تأمین‌کنندگان",
     "scopeCustomersRead": "خواندن اطلاعات مشتری",
     "scopeTablesRead": "خواندن میزها",
     "scopeEventsRead": "خواندن فهرست تغییرات",

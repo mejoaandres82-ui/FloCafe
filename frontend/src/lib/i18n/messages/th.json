@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "บันทึกการชำระเงินที่รับจากช่องทางอื่น",
     "scopeInventoryRead": "อ่านสต็อก",
     "scopeInventoryWrite": "แก้ไขสต็อก",
+    "scopeSuppliesWrite": "บันทึกรับสินค้าและส่งคืนให้ซัพพลายเออร์",
     "scopeCustomersRead": "อ่านข้อมูลลูกค้า",
     "scopeTablesRead": "อ่านข้อมูลโต๊ะ",
     "scopeEventsRead": "อ่านรายการเปลี่ยนแปลง",

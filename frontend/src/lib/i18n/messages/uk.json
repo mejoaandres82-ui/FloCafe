@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "Записувати платежі, прийняті поза касою",
     "scopeInventoryRead": "Читати залишки",
     "scopeInventoryWrite": "Змінювати залишки",
+    "scopeSuppliesWrite": "Обліковувати надходження від постачальників і повернення",
     "scopeCustomersRead": "Читати дані клієнтів",
     "scopeTablesRead": "Читати столи",
     "scopeEventsRead": "Читати стрічку змін",

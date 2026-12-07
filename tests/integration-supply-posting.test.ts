@@ -136,7 +136,12 @@ async function main() {
     // A missing/deleted supply is a clear 404 and leaves no durable claim.
     dbModule.upsertSettings({ currency: 'MXN' });
     expectIntegrationError(
-      () => postSupplyMovement(context('missing-supply-001', receipt), 'missing-supply-id', receipt),
+      () =>
+        postSupplyMovement(
+          context('missing-supply-001', receipt),
+          'missing-supply-id',
+          receipt,
+        ),
       404,
       'supply_not_found',
     );
@@ -315,7 +320,13 @@ async function main() {
         httpReceipt,
         'http-supply-001',
       ),
-      integration('POST', '/supplies/supply-http-test/movements', writerSecret, httpReceipt, 'http-supply-001'),
+      integration(
+        'POST',
+        '/supplies/supply-http-test/movements',
+        writerSecret,
+        httpReceipt,
+        'http-supply-001',
+      ),
     ]);
     assert.equal(concurrent[0].status, 201);
     assert.equal(concurrent[1].status, 201);
@@ -351,14 +362,20 @@ async function main() {
       .get('supply-http-test').stock_quantity, 100);
 
     console.log(
-      'Koffein atomic supply posting acceptance passed (SQLite replay, conflict, rollback, missing supply, unit, currency, returns, audit failure, HTTP scope, OpenAPI and concurrent duplicate requests).',
+      'Koffein supply posting acceptance passed (SQLite replay, HTTP scope, concurrency, and rollback).',
     );
   } finally {
     if (serverStarted) {
-      try { await stopServer(); } catch {}
+      try {
+        await stopServer();
+      } catch {}
     }
-    try { dbModule.closeDatabase(); } catch {}
-    try { fs.rmSync(testDir, { recursive: true, force: true }); } catch {}
+    try {
+      dbModule.closeDatabase();
+    } catch {}
+    try {
+      fs.rmSync(testDir, { recursive: true, force: true });
+    } catch {}
   }
 }
 

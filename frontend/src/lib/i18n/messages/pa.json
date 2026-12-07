@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "ਹੋਰ ਥਾਂ ਲਏ ਭੁਗਤਾਨ ਦਰਜ ਕਰਨਾ",
     "scopeInventoryRead": "ਸਟਾਕ ਪੜ੍ਹਨਾ",
     "scopeInventoryWrite": "ਸਟਾਕ ਬਦਲਣਾ",
+    "scopeSuppliesWrite": "ਸਪਲਾਇਰ ਤੋਂ ਪ੍ਰਾਪਤੀਆਂ ਅਤੇ ਵਾਪਸੀਆਂ ਦਰਜ ਕਰੋ",
     "scopeCustomersRead": "ਗਾਹਕ ਵੇਰਵੇ ਪੜ੍ਹਨਾ",
     "scopeTablesRead": "ਮੇਜ਼ ਪੜ੍ਹਨਾ",
     "scopeEventsRead": "ਬਦਲਾਵਾਂ ਦੀ ਸੂਚੀ ਪੜ੍ਹਨਾ",

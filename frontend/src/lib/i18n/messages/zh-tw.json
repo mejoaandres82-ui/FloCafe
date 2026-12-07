@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "記錄在他處收取的款項",
     "scopeInventoryRead": "讀取庫存",
     "scopeInventoryWrite": "修改庫存",
+    "scopeSuppliesWrite": "記錄供應商收貨與退貨",
     "scopeCustomersRead": "讀取顧客資料",
     "scopeTablesRead": "讀取桌位",
     "scopeEventsRead": "讀取變更紀錄",

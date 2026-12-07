@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "வேறிடத்தில் பெற்ற கட்டணங்களைப் பதிதல்",
     "scopeInventoryRead": "இருப்பைப் படித்தல்",
     "scopeInventoryWrite": "இருப்பை மாற்றுதல்",
+    "scopeSuppliesWrite": "சப்ளையர் வரவுகள் மற்றும் திருப்பி அனுப்புதல்களைப் பதிவு செய்யவும்",
     "scopeCustomersRead": "வாடிக்கையாளர் விவரங்களைப் படித்தல்",
     "scopeTablesRead": "மேசைகளைப் படித்தல்",
     "scopeEventsRead": "மாற்றப் பட்டியலைப் படித்தல்",

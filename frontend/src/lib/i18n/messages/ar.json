@@ -4326,6 +4326,7 @@
     "scopePaymentsRecord": "تسجيل مدفوعات حُصّلت في مكان آخر",
     "scopeInventoryRead": "قراءة المخزون",
     "scopeInventoryWrite": "تغيير المخزون",
+    "scopeSuppliesWrite": "تسجيل استلامات الموردين ومرتجعاتهم",
     "scopeCustomersRead": "قراءة بيانات العملاء",
     "scopeTablesRead": "قراءة الطاولات",
     "scopeEventsRead": "قراءة سجل التغييرات",
