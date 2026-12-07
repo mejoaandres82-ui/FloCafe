@@ -17,6 +17,7 @@ export const INTEGRATION_SCOPES = [
   'payments:record',
   'inventory:read',
   'inventory:write',
+  'supplies:write',
   'customers:read',
   'tables:read',
   'events:read',
@@ -24,7 +25,7 @@ export const INTEGRATION_SCOPES = [
 export type IntegrationScope = (typeof INTEGRATION_SCOPES)[number];
 
 /** Never preselected: a key with it can record money as received. */
-export const SENSITIVE_SCOPES: readonly IntegrationScope[] = ['payments:record'];
+export const SENSITIVE_SCOPES: readonly IntegrationScope[] = ['payments:record', 'supplies:write'];
 
 /**
  * The staff permission behind each scope. A key never does more than the person
@@ -38,6 +39,7 @@ export const SCOPE_PERMISSIONS: Readonly<Record<IntegrationScope, PermissionId |
   'payments:record': 'payments.take',
   'inventory:read': 'inventory.view',
   'inventory:write': 'inventory.manage',
+  'supplies:write': 'supplies.manage',
   'customers:read': 'customers.view',
   'tables:read': 'tables.view',
   'events:read': null,
