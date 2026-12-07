@@ -57,6 +57,19 @@ jobs:
       - name: Audit backend dependencies
         run: npm audit --audit-level=high
 
+      # TEMPORARY: preview lockfile-only security remediation; never commit runner changes.
+      - name: Temporary npm audit remediation diagnostic
+        if: always()
+        run: |
+          npm explain tar || true
+          npm audit fix --package-lock-only || true
+          npm audit --audit-level=high || true
+          git diff -- package-lock.json
+          npm ci --prefix frontend
+          npm audit fix --package-lock-only --prefix frontend || true
+          npm audit --audit-level=high --prefix frontend || true
+          git diff -- frontend/package-lock.json
+
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
