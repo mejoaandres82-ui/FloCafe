@@ -251,7 +251,13 @@ async function main() {
     return result.body.secret as string;
   }
 
-  async function integration(method: string, url: string, secret: string, body?: unknown, key?: string) {
+  async function integration(
+    method: string,
+    url: string,
+    secret: string,
+    body?: unknown,
+    key?: string,
+  ) {
     const response = await fetch(base + '/api/integrations/v1' + url, {
       method,
       headers: {
@@ -302,7 +308,13 @@ async function main() {
     .get('supply-http-test').stock_quantity, 0);
 
   const concurrent = await Promise.all([
-    integration('POST', '/supplies/supply-http-test/movements', writerSecret, httpReceipt, 'http-supply-001'),
+    integration(
+      'POST',
+      '/supplies/supply-http-test/movements',
+      writerSecret,
+      httpReceipt,
+      'http-supply-001',
+    ),
     integration('POST', '/supplies/supply-http-test/movements', writerSecret, httpReceipt, 'http-supply-001'),
   ]);
   assert.equal(concurrent[0].status, 201);
@@ -338,7 +350,9 @@ async function main() {
   assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
     .get('supply-http-test').stock_quantity, 100);
 
-  console.log('Koffein atomic supply posting acceptance passed (SQLite replay, conflict, rollback, missing supply, unit, currency, returns, audit failure, HTTP scope, OpenAPI and concurrent duplicate requests).');
+  console.log(
+    'Koffein atomic supply posting acceptance passed (SQLite replay, conflict, rollback, missing supply, unit, currency, returns, audit failure, HTTP scope, OpenAPI and concurrent duplicate requests).',
+  );
   } finally {
     if (serverStarted) {
       try { await stopServer(); } catch {}
