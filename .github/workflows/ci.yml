@@ -136,12 +136,6 @@ jobs:
           wait $PID_FMT || exit 1
           wait $PID_BUDGET || exit 1
 
-      # TEMPORARY: capture Oxfmt's canonical output for the integration patch.
-      - name: Temporary Oxfmt formatting diagnostic
-        if: always()
-        run: |
-          npx oxfmt --write -- main/services/integrations/supply-postings.ts tests/integration-supply-posting.test.ts
-          git diff -- main/services/integrations/supply-postings.ts tests/integration-supply-posting.test.ts
       - name: Build frontend
         run: cd frontend && npx cross-env NEXT_BUILD_MODE=desktop npm run build
         env:

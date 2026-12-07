@@ -144,22 +144,28 @@ export function postSupplyMovement(
   return withTxn(() => {
     // This INSERT is deliberately the first write in the transaction. SQLite's
     // unique key serializes concurrent claims across separate app processes.
-    const claim = db.prepare(`
+    const claim = db
+      .prepare(`
       INSERT OR IGNORE INTO integration_supply_postings
         (external_system, idempotency_key, request_hash, api_key_id, created_at)
       VALUES (?, ?, ?, ?, ?)
-    `).run(externalSystem, idempotencyKey, requestHash, context.key.id, now());
+    `)
+      .run(externalSystem, idempotencyKey, requestHash, context.key.id, now());
 
     if (claim.changes === 0) {
-      const prior = db.prepare(`
+      const prior = db
+        .prepare(`
         SELECT request_hash, movement_id, response_json
         FROM integration_supply_postings
         WHERE external_system = ? AND idempotency_key = ?
-      `).get(externalSystem, idempotencyKey) as {
-        request_hash: string;
-        movement_id: number | null;
-        response_json: string | null;
-      } | undefined;
+      `)
+        .get(externalSystem, idempotencyKey) as
+        | {
+            request_hash: string;
+            movement_id: number | null;
+            response_json: string | null;
+          }
+        | undefined;
       if (!prior) {
         throw new IntegrationError(
           409,
@@ -210,7 +216,9 @@ export function postSupplyMovement(
     } catch (error) {
       rethrowSupplyServiceError(error);
     }
-    const supplyBaseUnit = String(supply.base_unit ?? '').trim().toLowerCase();
+    const supplyBaseUnit = String(supply.base_unit ?? '')
+      .trim()
+      .toLowerCase();
     if (unit !== supplyBaseUnit) {
       throw new IntegrationError(
         422,
@@ -280,12 +288,14 @@ export function postSupplyMovement(
       },
     });
 
-    const saved = db.prepare(`
+    const saved = db
+      .prepare(`
       UPDATE integration_supply_postings
       SET movement_id = ?, response_json = ?
       WHERE external_system = ? AND idempotency_key = ?
         AND request_hash = ? AND movement_id IS NULL
-    `).run(movement.id, JSON.stringify(responseBody), externalSystem, idempotencyKey, requestHash);
+    `)
+      .run(movement.id, JSON.stringify(responseBody), externalSystem, idempotencyKey, requestHash);
     if (saved.changes !== 1) {
       throw new IntegrationError(
         500,
