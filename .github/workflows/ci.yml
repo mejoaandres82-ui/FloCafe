@@ -57,15 +57,6 @@ jobs:
       - name: Audit backend dependencies
         run: npm audit --audit-level=high
 
-      # TEMPORARY: materialize the node-gyp/tar lockfile update on a disposable runner.
-      - name: Temporary node-gyp tar 8 lockfile diagnostic
-        if: always()
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit
-          npm explain node-gyp || true
-          npm explain tar || true
-          npm audit --audit-level=high || true
-          git diff -- package-lock.json
 
       - name: Install frontend dependencies
         working-directory: frontend
