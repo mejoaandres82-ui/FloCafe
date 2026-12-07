@@ -80,11 +80,12 @@ type Writer = (context: WriteContext, req: ApiRequest) => unknown | Promise<unkn
 
 type AtomicReply = { status: number; body: unknown; replayed: boolean };
 type AtomicWriter = (context: WriteContext, req: ApiRequest) => AtomicReply;
-type Route = ApiRoute & (
-  | { method: 'get'; read: Reader; atomic?: false }
-  | { write: Writer; created?: boolean; atomic?: false }
-  | { write: AtomicWriter; created?: boolean; atomic: true }
-);
+type Route = ApiRoute &
+  (
+    | { method: 'get'; read: Reader; atomic?: false }
+    | { write: Writer; created?: boolean; atomic?: false }
+    | { write: AtomicWriter; created?: boolean; atomic: true }
+  );
 
 const text = { type: 'string' };
 const number = { type: 'number' };
