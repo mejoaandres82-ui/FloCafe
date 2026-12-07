@@ -198,9 +198,10 @@ export function postSupplyMovement(
         'currency_mismatch',
         'Movement currency differs from the POS tenant currency',
         {
-        expected_currency: tenantCurrency,
-        supplied_currency: currency,
-      });
+          expected_currency: tenantCurrency,
+          supplied_currency: currency,
+        },
+      );
     }
 
     let supply;
@@ -216,9 +217,10 @@ export function postSupplyMovement(
         'supply_unit_mismatch',
         'Movement unit must equal the supply base unit; implicit conversion is not accepted for external procurement postings',
         {
-        expected_unit: supply.base_unit,
-        supplied_unit: unit,
-      });
+          expected_unit: supply.base_unit,
+          supplied_unit: unit,
+        },
+      );
     }
 
     let totalCost: number | undefined;
