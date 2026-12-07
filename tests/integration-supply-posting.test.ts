@@ -362,7 +362,7 @@ async function main() {
       .get('supply-http-test').stock_quantity, 100);
 
     console.log(
-      'Koffein supply posting acceptance passed (SQLite replay, HTTP scope, concurrency, and rollback).',
+      'Koffein supply posting acceptance passed (SQLite, HTTP, idempotency, rollback).',
     );
   } finally {
     if (serverStarted) {
