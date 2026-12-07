@@ -38,7 +38,7 @@
     "showcase:record": "node scripts/demo/record-showcase.cjs",
     "showcase:verify": "node scripts/demo/verify-showcase.cjs",
     "build:all-platforms": "npm run build:frontend && npm run build && electron-builder --win --mac --linux",
-    "postinstall": "node scripts/patch-node-gyp-tar8.cjs && install-electron && electron-builder install-app-deps && npm run verify:electron && node scripts/prepare-snap-build.cjs",
+    "postinstall": "install-electron && electron-builder install-app-deps && npm run verify:electron && node scripts/prepare-snap-build.cjs",
     "prepare": "node .husky/install.mjs",
     "verify:electron": "node scripts/verify-electron-runtime.cjs",
     "verify:release-artifacts": "node scripts/assert-release-artifact-names.cjs",
@@ -446,7 +446,8 @@
     "http-cache-semantics": "^4.3.0",
     "katex": "^0.18.2",
     "smol-toml": "^1.9.0",
-    "tar@>=7.0.0 <8.0.2": "^8.1.0"
+    "tar@>=7.0.0 <8.0.2": "^8.1.0",
+    "node-gyp": "git+https://github.com/nodejs/node-gyp.git#d2ba4e579a29750fbbc80f3e47d856bb3a6e8f25"
   },
   "devDependencies": {
     "@electron/rebuild": "^4.2.1",
