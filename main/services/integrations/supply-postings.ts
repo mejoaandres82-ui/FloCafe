@@ -26,7 +26,11 @@ type AtomicReply = {
 
 function nonNegativeMinor(value: unknown, field: string): number {
   if (!Number.isSafeInteger(value) || Number(value) < 0) {
-    throw new IntegrationError(400, 'invalid_request', field + ' must be a non-negative safe integer');
+    throw new IntegrationError(
+      400,
+      'invalid_request',
+      field + ' must be a non-negative safe integer',
+    );
   }
   return Number(value);
 }
@@ -100,18 +104,34 @@ export function postSupplyMovement(
     }
     totalCostMinor = nonNegativeMinor(input.total_cost_minor, 'total_cost_minor');
     if (input.credit_total_minor !== undefined) {
-      throw new IntegrationError(400, 'unknown_field', 'credit_total_minor is not valid for receive movements');
+      throw new IntegrationError(
+        400,
+        'unknown_field',
+        'credit_total_minor is not valid for receive movements',
+      );
     }
   } else if (movementType === 'adjustment') {
     if (quantity >= 0) {
-      throw new IntegrationError(400, 'invalid_request', 'integration adjustments must be negative supplier returns');
+      throw new IntegrationError(
+        400,
+        'invalid_request',
+        'integration adjustments must be negative supplier returns',
+      );
     }
     creditTotalMinor = nonNegativeMinor(input.credit_total_minor, 'credit_total_minor');
     if (input.total_cost_minor !== undefined) {
-      throw new IntegrationError(400, 'unknown_field', 'total_cost_minor is not valid for adjustment movements');
+      throw new IntegrationError(
+        400,
+        'unknown_field',
+        'total_cost_minor is not valid for adjustment movements',
+      );
     }
   } else {
-    throw new IntegrationError(400, 'invalid_request', 'movement_type must be receive or adjustment');
+    throw new IntegrationError(
+      400,
+      'invalid_request',
+      'movement_type must be receive or adjustment',
+    );
   }
 
   const idempotencyKey = context.idempotencyKey;
@@ -141,13 +161,25 @@ export function postSupplyMovement(
         response_json: string | null;
       } | undefined;
       if (!prior) {
-        throw new IntegrationError(409, 'outcome_unknown', 'The prior supply posting claim could not be read');
+        throw new IntegrationError(
+          409,
+          'outcome_unknown',
+          'The prior supply posting claim could not be read',
+        );
       }
       if (prior.request_hash !== requestHash) {
-        throw new IntegrationError(409, 'idempotency_conflict', 'This event key was already used for a different supply movement');
+        throw new IntegrationError(
+          409,
+          'idempotency_conflict',
+          'This event key was already used for a different supply movement',
+        );
       }
       if (prior.movement_id === null || prior.response_json === null) {
-        throw new IntegrationError(409, 'outcome_unknown', 'The durable posting record is incomplete; reconcile the supply ledger before retrying');
+        throw new IntegrationError(
+          409,
+          'outcome_unknown',
+          'The durable posting record is incomplete; reconcile the supply ledger before retrying',
+        );
       }
       return {
         status: 201,
@@ -161,7 +193,11 @@ export function postSupplyMovement(
     // Validate mutable business context only for a newly claimed event.
     const tenantCurrency = getTenantCurrency();
     if (currency !== tenantCurrency) {
-      throw new IntegrationError(422, 'currency_mismatch', 'Movement currency differs from the POS tenant currency', {
+      throw new IntegrationError(
+        422,
+        'currency_mismatch',
+        'Movement currency differs from the POS tenant currency',
+        {
         expected_currency: tenantCurrency,
         supplied_currency: currency,
       });
@@ -175,7 +211,11 @@ export function postSupplyMovement(
     }
     const supplyBaseUnit = String(supply.base_unit ?? '').trim().toLowerCase();
     if (unit !== supplyBaseUnit) {
-      throw new IntegrationError(422, 'supply_unit_mismatch', 'Movement unit must equal the supply base unit; implicit conversion is not accepted for external procurement postings', {
+      throw new IntegrationError(
+        422,
+        'supply_unit_mismatch',
+        'Movement unit must equal the supply base unit; implicit conversion is not accepted for external procurement postings',
+        {
         expected_unit: supply.base_unit,
         supplied_unit: unit,
       });
@@ -185,7 +225,11 @@ export function postSupplyMovement(
     if (totalCostMinor !== null) {
       const factor = getCurrencyMinorUnitFactor(currency);
       if (!Number.isSafeInteger(factor) || factor < 1) {
-        throw new IntegrationError(422, 'currency_precision_unknown', 'The POS currency minor-unit factor is unavailable');
+        throw new IntegrationError(
+          422,
+          'currency_precision_unknown',
+          'The POS currency minor-unit factor is unavailable',
+        );
       }
       totalCost = totalCostMinor / factor;
     }
@@ -207,7 +251,11 @@ export function postSupplyMovement(
       rethrowSupplyServiceError(error);
     }
     if (!movement) {
-      throw new IntegrationError(500, 'supply_movement_missing', 'FloCafe did not return the inserted supply movement');
+      throw new IntegrationError(
+        500,
+        'supply_movement_missing',
+        'FloCafe did not return the inserted supply movement',
+      );
     }
 
     const responseBody = { movement: publicMovement(movement) };
@@ -237,7 +285,11 @@ export function postSupplyMovement(
         AND request_hash = ? AND movement_id IS NULL
     `).run(movement.id, JSON.stringify(responseBody), externalSystem, idempotencyKey, requestHash);
     if (saved.changes !== 1) {
-      throw new IntegrationError(500, 'supply_posting_commit_failed', 'The durable supply posting result could not be stored');
+      throw new IntegrationError(
+        500,
+        'supply_posting_commit_failed',
+        'The durable supply posting result could not be stored',
+      );
     }
 
     return { status: 201, body: responseBody, replayed: false };
