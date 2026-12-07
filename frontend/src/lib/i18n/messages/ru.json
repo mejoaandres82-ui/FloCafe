@@ -4020,6 +4020,7 @@
       "availability_changed": "Доступность изменена",
       "reordered": "Порядок изменён",
       "stock_adjusted": "Остаток скорректирован",
+      "integration_movement_posted": "Движение запасов поставщика учтено",
       "repaired": "Данные исправлены",
       "role_changed": "Роль изменена",
       "credentials_changed": "Данные для входа изменены",

@@ -4020,6 +4020,7 @@
       "availability_changed": "供應狀態已變更",
       "reordered": "已重新排序",
       "stock_adjusted": "庫存已調整",
+      "integration_movement_posted": "已記錄供應商庫存異動",
       "repaired": "資料已修復",
       "role_changed": "角色已變更",
       "credentials_changed": "登入資訊已變更",

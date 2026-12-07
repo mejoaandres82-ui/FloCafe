@@ -4020,6 +4020,7 @@
       "availability_changed": "Ketersediaan diubah",
       "reordered": "Diurutkan ulang",
       "stock_adjusted": "Stok disesuaikan",
+      "integration_movement_posted": "Pergerakan stok pemasok dicatat",
       "repaired": "Data diperbaiki",
       "role_changed": "Peran diubah",
       "credentials_changed": "Data masuk diubah",

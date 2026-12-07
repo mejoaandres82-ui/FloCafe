@@ -4020,6 +4020,7 @@
       "availability_changed": "Disponibilité modifiée",
       "reordered": "Réordonné",
       "stock_adjusted": "Stock ajusté",
+      "integration_movement_posted": "Mouvement de stock fournisseur enregistré",
       "repaired": "Données réparées",
       "role_changed": "Rôle modifié",
       "credentials_changed": "Identifiants modifiés",

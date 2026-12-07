@@ -4020,6 +4020,7 @@
       "availability_changed": "Satış durumu değiştirildi",
       "reordered": "Yeniden sıralandı",
       "stock_adjusted": "Stok düzeltildi",
+      "integration_movement_posted": "Tedarikçi stok hareketi kaydedildi",
       "repaired": "Veri onarıldı",
       "role_changed": "Görev değiştirildi",
       "credentials_changed": "Giriş bilgileri değiştirildi",

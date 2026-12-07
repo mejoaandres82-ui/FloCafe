@@ -4020,6 +4020,7 @@
       "availability_changed": "প্রাপ্যতা বদলেছে",
       "reordered": "ক্রম বদলেছে",
       "stock_adjusted": "মজুত সমন্বয় হয়েছে",
+      "integration_movement_posted": "সরবরাহকারীর মজুতের পরিবর্তন নথিভুক্ত হয়েছে",
       "repaired": "তথ্য মেরামত হয়েছে",
       "role_changed": "ভূমিকা বদলেছে",
       "credentials_changed": "সাইন-ইন তথ্য বদলেছে",

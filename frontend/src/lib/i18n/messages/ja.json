@@ -4020,6 +4020,7 @@
       "availability_changed": "提供状況を変更",
       "reordered": "並べ替え",
       "stock_adjusted": "在庫を調整",
+      "integration_movement_posted": "仕入先の在庫移動を記録しました",
       "repaired": "データを修復",
       "role_changed": "役割を変更",
       "credentials_changed": "ログイン情報を変更",

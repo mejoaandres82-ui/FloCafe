@@ -4020,6 +4020,7 @@
       "availability_changed": "Disponueshmëria ndryshoi",
       "reordered": "U rirenditen",
       "stock_adjusted": "Stoku u përshtat",
+      "integration_movement_posted": "U regjistrua lëvizja e stokut të furnitorit",
       "repaired": "Të dhënat u riparuan",
       "role_changed": "Roli ndryshoi",
       "credentials_changed": "Të dhënat e hyrjes ndryshuan",

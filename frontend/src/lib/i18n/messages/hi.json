@@ -4020,6 +4020,7 @@
       "availability_changed": "उपलब्धता बदली",
       "reordered": "क्रम बदला",
       "stock_adjusted": "स्टॉक समायोजित",
+      "integration_movement_posted": "आपूर्तिकर्ता के स्टॉक की गतिविधि दर्ज की गई",
       "repaired": "डेटा सुधारा",
       "role_changed": "भूमिका बदली",
       "credentials_changed": "साइन-इन विवरण बदले",

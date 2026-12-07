@@ -4020,6 +4020,7 @@
       "availability_changed": "Binago ang pagkakaroon",
       "reordered": "Muling inayos",
       "stock_adjusted": "Inayos ang stock",
+      "integration_movement_posted": "Naitala ang galaw ng stock ng supplier",
       "repaired": "Naayos ang datos",
       "role_changed": "Binago ang tungkulin",
       "credentials_changed": "Binago ang detalye sa pag-sign in",

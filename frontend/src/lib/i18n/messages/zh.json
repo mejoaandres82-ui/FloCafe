@@ -4020,6 +4020,7 @@
       "availability_changed": "供应状态已变更",
       "reordered": "已重新排序",
       "stock_adjusted": "库存已调整",
+      "integration_movement_posted": "已记录供应商库存变动",
       "repaired": "数据已修复",
       "role_changed": "角色已变更",
       "credentials_changed": "登录信息已变更",

@@ -4020,6 +4020,7 @@
       "availability_changed": "تغيّر التوفر",
       "reordered": "أعيد الترتيب",
       "stock_adjusted": "عُدّل المخزون",
+      "integration_movement_posted": "تم تسجيل حركة مخزون المورد",
       "repaired": "أُصلحت البيانات",
       "role_changed": "تغيّر الدور",
       "credentials_changed": "تغيّرت بيانات الدخول",

@@ -4020,6 +4020,7 @@
       "availability_changed": "판매 상태 변경됨",
       "reordered": "순서 변경됨",
       "stock_adjusted": "재고 조정됨",
+      "integration_movement_posted": "공급업체 재고 이동이 기록됨",
       "repaired": "데이터 복구됨",
       "role_changed": "역할 변경됨",
       "credentials_changed": "로그인 정보 변경됨",

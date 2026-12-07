@@ -4085,6 +4085,7 @@
       "imported": "Imported",
       "reordered": "Reordered",
       "stock_adjusted": "Stock adjusted",
+      "integration_movement_posted": "Supplier stock movement recorded",
       "repaired": "Data repaired",
       "role_changed": "Role changed",
       "credentials_changed": "Sign-in details changed",

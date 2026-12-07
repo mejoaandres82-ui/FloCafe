@@ -4020,6 +4020,7 @@
       "availability_changed": "Đã đổi tình trạng bán",
       "reordered": "Đã sắp xếp lại",
       "stock_adjusted": "Đã điều chỉnh tồn kho",
+      "integration_movement_posted": "Đã ghi nhận biến động tồn kho của nhà cung cấp",
       "repaired": "Đã sửa dữ liệu",
       "role_changed": "Đã đổi vai trò",
       "credentials_changed": "Đã đổi thông tin đăng nhập",

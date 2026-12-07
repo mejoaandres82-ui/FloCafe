@@ -4020,6 +4020,7 @@
       "availability_changed": "เปลี่ยนสถานะการขายแล้ว",
       "reordered": "จัดลำดับใหม่แล้ว",
       "stock_adjusted": "ปรับสต็อกแล้ว",
+      "integration_movement_posted": "บันทึกความเคลื่อนไหวของสต็อกซัพพลายเออร์แล้ว",
       "repaired": "ซ่อมข้อมูลแล้ว",
       "role_changed": "เปลี่ยนตำแหน่งแล้ว",
       "credentials_changed": "เปลี่ยนข้อมูลเข้าสู่ระบบแล้ว",
