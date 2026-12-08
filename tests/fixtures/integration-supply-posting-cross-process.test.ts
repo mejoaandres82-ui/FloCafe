@@ -33,6 +33,7 @@ Module._load = function (request, parent, isMain) {
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'koffein-cross-process-test-secret';
 process.env.FLO_E2E_DB_PATH = path.join(testDir, 'flo.db');
+process.env.PORT = String(30_000 + Math.floor(Math.random() * 10_000));
 
 const { initTestDb, seedOwnerUser, now } = require('../helpers/test-setup');
 const dbModule = require('../../main/db');
