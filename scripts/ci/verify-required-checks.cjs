@@ -57,12 +57,7 @@ function evaluateRequiredChecks(context) {
     'tax invariant runs independently on every CI event',
   );
 
-  for (const jobId of [
-    'linux-baseline',
-    'linux-tests',
-    'e2e-playwright',
-    'native-e2e-playwright',
-  ]) {
+  for (const jobId of ['linux-baseline', 'linux-tests', 'native-e2e-playwright']) {
     requireResult(
       jobId,
       coreChanged ? 'success' : 'skipped',
@@ -71,6 +66,15 @@ function evaluateRequiredChecks(context) {
         : 'no relevant path changed',
     );
   }
+
+  // This is an always-running umbrella gate, not a Playwright worker. It must
+  // succeed both when every shard passes and when it validates an intentional
+  // path-filtered skip; its own script fails on cancelled or failed workers.
+  requireResult(
+    'e2e-playwright',
+    'success',
+    'the Playwright umbrella gate verifies passing shards or an intentional path-filter skip',
+  );
 
   requireResult(
     'windows-uninstaller',
