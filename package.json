@@ -411,7 +411,7 @@
     "test:printer-text-size": "tsx --tsconfig tests/tsconfig.json -r ./tests/register-tsx.cjs tests/printer-text-size.test.ts && node tests/run-electron-node-test.cjs tests/migration-printer-text-size.test.ts",
     "test:channel-orders": "node tests/run-electron-node-test.cjs tests/channel-orders.test.ts && tsx --tsconfig tests/tsconfig.json -r ./tests/register-tsx.cjs tests/channel-orders-ui.test.ts && tsx --tsconfig tests/tsconfig.json -r ./tests/register-tsx.cjs tests/table-qr-frontend.test.ts",
     "test:tour-coverage": "node tests/run-electron-node-test.cjs tests/tour-coverage.test.ts",
-    "test:integration-supply-posting": "node tests/run-electron-node-test.cjs tests/integration-supply-posting.test.ts"
+    "test:integration-supply-posting": "node tests/run-electron-node-test.cjs tests/integration-supply-posting.test.ts && node tests/run-electron-node-test.cjs tests/fixtures/integration-supply-posting-cross-process.test.ts"
   },
   "author": {
     "name": "Flo",

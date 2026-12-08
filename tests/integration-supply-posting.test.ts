@@ -8,9 +8,6 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const assert = require('node:assert/strict');
-const { runCrossProcessSupplyPostingAcceptance } = require(
-  './fixtures/integration-supply-posting-cross-process',
-);
 
 const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'flo-koffein-supply-posting-'));
 Module._load = function (request: string, parent: unknown, isMain: boolean) {
@@ -107,37 +104,25 @@ async function main() {
     assert.equal(first.body.movement.unit, 'g');
     assert.equal(first.body.movement.reference_type, 'integration_supply_posting');
     assert.equal(first.body.movement.reference_id, 'koffein:receipt-001');
-    assert.equal(
-      db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?').get('supply-koffein-test')
-        .stock_quantity,
-      250,
-    );
-    assert.equal(
-      db
-        .prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
-        .get('supply-koffein-test').n,
-      1,
-    );
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM integration_supply_postings').get().n, 1);
+    assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+      .get('supply-koffein-test').stock_quantity, 250);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+      .get('supply-koffein-test').n, 1);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM integration_supply_postings')
+      .get().n, 1);
 
     // Exact replay survives API-key rotation and mutable tenant/supply metadata.
-    db.prepare('UPDATE supplies SET base_unit = ? WHERE id = ?').run('kg', 'supply-koffein-test');
+    db.prepare('UPDATE supplies SET base_unit = ? WHERE id = ?')
+      .run('kg', 'supply-koffein-test');
     dbModule.upsertSettings({ currency: 'USD' });
     const replay = call('receipt-001', receipt, 'api-key-after-rotation');
     assert.equal(replay.status, first.status);
     assert.equal(replay.replayed, true);
     assert.deepEqual(replay.body, first.body);
-    assert.equal(
-      db
-        .prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
-        .get('supply-koffein-test').n,
-      1,
-    );
-    assert.equal(
-      db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?').get('supply-koffein-test')
-        .stock_quantity,
-      250,
-    );
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+      .get('supply-koffein-test').n, 1);
+    assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+      .get('supply-koffein-test').stock_quantity, 250);
 
     // Same key + different payload is a hard conflict, never a second movement.
     expectIntegrationError(
@@ -145,74 +130,43 @@ async function main() {
       409,
       'idempotency_conflict',
     );
-    assert.equal(
-      db
-        .prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
-        .get('supply-koffein-test').n,
-      1,
-    );
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+      .get('supply-koffein-test').n, 1);
 
     // A missing/deleted supply is a clear 404 and leaves no durable claim.
     dbModule.upsertSettings({ currency: 'MXN' });
     expectIntegrationError(
-      () =>
-        postSupplyMovement(context('missing-supply-001', receipt), 'missing-supply-id', receipt),
+      () => postSupplyMovement(context('missing-supply-001', receipt), 'missing-supply-id', receipt),
       404,
       'supply_not_found',
     );
-    assert.equal(
-      db
-        .prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
-      WHERE external_system = 'koffein' AND idempotency_key = 'missing-supply-001'`)
-        .get().n,
-      0,
-    );
-    assert.equal(
-      db
-        .prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
-        .get('supply-koffein-test').n,
-      1,
-    );
+    assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
+      WHERE external_system = 'koffein' AND idempotency_key = 'missing-supply-001'`).get().n, 0);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+      .get('supply-koffein-test').n, 1);
 
     // A failed unit validation rolls back the durable claim and stock operation.
     dbModule.upsertSettings({ currency: 'MXN' });
     const wrongUnit = { ...receipt, quantity: 10, total_cost_minor: 500 };
     expectIntegrationError(() => call('wrong-unit-001', wrongUnit), 422, 'supply_unit_mismatch');
-    assert.equal(
-      db
-        .prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
-      WHERE external_system = 'koffein' AND idempotency_key = 'wrong-unit-001'`)
-        .get().n,
-      0,
-    );
-    assert.equal(
-      db
-        .prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
-        .get('supply-koffein-test').n,
-      1,
-    );
+    assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
+      WHERE external_system = 'koffein' AND idempotency_key = 'wrong-unit-001'`).get().n, 0);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+      .get('supply-koffein-test').n, 1);
 
     // Currency mismatch is a definite pre-write refusal and also rolls back claim.
-    db.prepare('UPDATE supplies SET base_unit = ? WHERE id = ?').run('g', 'supply-koffein-test');
+    db.prepare('UPDATE supplies SET base_unit = ? WHERE id = ?')
+      .run('g', 'supply-koffein-test');
     dbModule.upsertSettings({ currency: 'USD' });
     expectIntegrationError(
       () => call('wrong-currency-001', { ...receipt, currency: 'MXN', quantity: 5 }),
       422,
       'currency_mismatch',
     );
-    assert.equal(
-      db
-        .prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
-      WHERE external_system = 'koffein' AND idempotency_key = 'wrong-currency-001'`)
-        .get().n,
-      0,
-    );
-    assert.equal(
-      db
-        .prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
-        .get('supply-koffein-test').n,
-      1,
-    );
+    assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
+      WHERE external_system = 'koffein' AND idempotency_key = 'wrong-currency-001'`).get().n, 0);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+      .get('supply-koffein-test').n, 1);
 
     // Supplier return is a negative adjustment; its credit is audit evidence only.
     dbModule.upsertSettings({ currency: 'MXN' });
@@ -229,18 +183,10 @@ async function main() {
     assert.equal(returned.body.movement.quantity_delta, -25);
     assert.equal(returned.body.movement.total_cost, null);
     assert.equal(returned.body.movement.reference_id, 'koffein:return-001');
-    assert.equal(
-      db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?').get('supply-koffein-test')
-        .stock_quantity,
-      225,
-    );
-    assert.equal(
-      db
-        .prepare(`SELECT COUNT(*) AS n FROM audit_log
-      WHERE action = 'supply.integration_movement_posted'`)
-        .get().n,
-      2,
-    );
+    assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+      .get('supply-koffein-test').stock_quantity, 225);
+    assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM audit_log
+      WHERE action = 'supply.integration_movement_posted'`).get().n, 2);
 
     // Inject an audit failure after stock movement creation. The outer
     // transaction must roll back the movement, stock delta and idempotency claim.
@@ -260,33 +206,16 @@ async function main() {
     }
     assert.ok(auditFailure, 'the injected audit failure must escape the service');
     db.exec('DROP TRIGGER fail_koffein_supply_audit');
-    assert.equal(
-      db
-        .prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
-      WHERE external_system = 'koffein' AND idempotency_key = 'audit-failure-001'`)
-        .get().n,
-      0,
-    );
-    assert.equal(
-      db
-        .prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
-        .get('supply-koffein-test').n,
-      2,
-    );
-    assert.equal(
-      db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?').get('supply-koffein-test')
-        .stock_quantity,
-      225,
-    );
+    assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM integration_supply_postings
+      WHERE external_system = 'koffein' AND idempotency_key = 'audit-failure-001'`).get().n, 0);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+      .get('supply-koffein-test').n, 2);
+    assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+      .get('supply-koffein-test').stock_quantity, 225);
 
     // Unique references are an independent defense against double application.
-    assert.equal(
-      db
-        .prepare(`SELECT COUNT(*) AS n FROM supply_movements
-      WHERE reference_type = 'integration_supply_posting'`)
-        .get().n,
-      2,
-    );
+    assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM supply_movements
+      WHERE reference_type = 'integration_supply_posting'`).get().n, 2);
 
     // Exercise the real Express route, its least-privilege scope, the OpenAPI
     // capability handshake and same-key requests arriving concurrently.
@@ -375,11 +304,8 @@ async function main() {
     );
     assert.equal(denied.status, 403);
     assert.equal(denied.body.error.code, 'missing_scope');
-    assert.equal(
-      db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?').get('supply-http-test')
-        .stock_quantity,
-      0,
-    );
+    assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+      .get('supply-http-test').stock_quantity, 0);
 
     const concurrent = await Promise.all([
       integration(
@@ -389,29 +315,16 @@ async function main() {
         httpReceipt,
         'http-supply-001',
       ),
-      integration(
-        'POST',
-        '/supplies/supply-http-test/movements',
-        writerSecret,
-        httpReceipt,
-        'http-supply-001',
-      ),
+      integration('POST', '/supplies/supply-http-test/movements', writerSecret, httpReceipt, 'http-supply-001'),
     ]);
     assert.equal(concurrent[0].status, 201);
     assert.equal(concurrent[1].status, 201);
     assert.equal(concurrent.filter((item) => item.replayed).length, 1);
     assert.deepEqual(concurrent[0].body, concurrent[1].body);
-    assert.equal(
-      db
-        .prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
-        .get('supply-http-test').n,
-      1,
-    );
-    assert.equal(
-      db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?').get('supply-http-test')
-        .stock_quantity,
-      100,
-    );
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+      .get('supply-http-test').n, 1);
+    assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+      .get('supply-http-test').stock_quantity, 100);
 
     const httpMissingSupply = await integration(
       'POST',
@@ -432,39 +345,20 @@ async function main() {
     );
     assert.equal(httpConflict.status, 409);
     assert.equal(httpConflict.body.error.code, 'idempotency_conflict');
-    assert.equal(
-      db
-        .prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
-        .get('supply-http-test').n,
-      1,
-    );
-    assert.equal(
-      db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?').get('supply-http-test')
-        .stock_quantity,
-      100,
-    );
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+      .get('supply-http-test').n, 1);
+    assert.equal(db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+      .get('supply-http-test').stock_quantity, 100);
 
-    await runCrossProcessSupplyPostingAcceptance({
-      db,
-      testDir,
-      ownerUserId: owner.userId,
-      now,
-    });
     console.log(
-      'Koffein supply posting acceptance passed (SQLite, HTTP, idempotency, rollback).',
+      'Koffein atomic supply posting acceptance passed (SQLite replay, conflict, rollback, missing supply, unit, currency, returns, audit failure, HTTP scope, OpenAPI and concurrent duplicate requests).',
     );
   } finally {
     if (serverStarted) {
-      try {
-        await stopServer();
-      } catch {}
+      try { await stopServer(); } catch {}
     }
-    try {
-      dbModule.closeDatabase();
-    } catch {}
-    try {
-      fs.rmSync(testDir, { recursive: true, force: true });
-    } catch {}
+    try { dbModule.closeDatabase(); } catch {}
+    try { fs.rmSync(testDir, { recursive: true, force: true }); } catch {}
   }
 }
 
