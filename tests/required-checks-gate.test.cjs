@@ -93,7 +93,7 @@ function run() {
   docsOnly['dependency-review'] = { result: 'skipped' };
   docsOnly['linux-baseline'] = { result: 'skipped' };
   docsOnly['linux-tests'] = { result: 'skipped' };
-  docsOnly['e2e-playwright'] = { result: 'skipped' };
+  docsOnly['e2e-playwright'] = { result: 'success' };
   docsOnly['native-e2e-playwright'] = { result: 'skipped' };
   docsOnly['windows-tooling'] = { result: 'skipped' };
   docsOnly['docs-checks'] = { result: 'success' };
@@ -103,6 +103,9 @@ function run() {
     needs: docsOnly,
   });
   assert.equal(result.errors.length, 0, result.errors.join('\n'));
+
+  // The always-running Playwright umbrella gate succeeds after validating that
+  // workers were skipped intentionally for a docs-only push.
 
   // A cancelled check is not equivalent to an intentionally skipped check.
   const cancelled = makeNeeds();
@@ -138,7 +141,7 @@ function run() {
   changedUninstaller['windows-uninstaller'] = { result: 'skipped' };
   changedUninstaller['linux-baseline'] = { result: 'skipped' };
   changedUninstaller['linux-tests'] = { result: 'skipped' };
-  changedUninstaller['e2e-playwright'] = { result: 'skipped' };
+  changedUninstaller['e2e-playwright'] = { result: 'success' };
   changedUninstaller['native-e2e-playwright'] = { result: 'skipped' };
   changedUninstaller['windows-tooling'] = { result: 'skipped' };
   changedUninstaller['docs-checks'] = { result: 'skipped' };
