@@ -229,7 +229,8 @@ async function main() {
     assert.equal(
       db
         .prepare(
-          "SELECT COUNT(*) AS n FROM integration_supply_postings WHERE external_system = 'koffein' AND idempotency_key = 'return-001'",
+          `SELECT COUNT(*) AS n FROM integration_supply_postings
+            WHERE external_system = 'koffein' AND idempotency_key = 'return-001'`,
         )
         .get().n,
       0,
