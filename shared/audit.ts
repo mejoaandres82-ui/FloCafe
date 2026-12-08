@@ -139,6 +139,7 @@ export const AUDIT_ACTIONS = {
   'supply.restored': action('inventory'),
   'supply.deleted': action('inventory', 'critical'),
   'supply.stock_adjusted': action('inventory', 'notable'),
+  'supply.integration_movement_posted': action('inventory', 'notable'),
   'recipe.updated': action('inventory', 'info', 'menu.product.updated'),
   'recipe.deleted': action('inventory', 'notable', 'menu.product.updated'),
 

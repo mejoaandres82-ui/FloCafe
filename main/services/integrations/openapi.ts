@@ -9,6 +9,9 @@ export type ApiRoute = {
   query?: readonly string[];
   body?: Record<string, object>;
   required?: readonly string[];
+  bodyOneOf?: readonly Record<string, unknown>[];
+  idempotencyMode?: 'transactional-ledger-v1';
+  durableLedgerReference?: 'integration_supply_posting';
 };
 
 const errorResponse = {
@@ -32,6 +35,10 @@ function operation(route: ApiRoute) {
   return {
     summary: route.summary,
     ...(route.scope ? { 'x-required-scope': route.scope } : {}),
+    ...(route.idempotencyMode ? { 'x-idempotency-mode': route.idempotencyMode } : {}),
+    ...(route.durableLedgerReference
+      ? { 'x-durable-ledger-reference': route.durableLedgerReference }
+      : {}),
     parameters,
     ...(route.body
       ? {
@@ -44,6 +51,7 @@ function operation(route: ApiRoute) {
                   additionalProperties: false,
                   properties: route.body,
                   ...(route.required ? { required: route.required } : {}),
+                  ...(route.bodyOneOf ? { oneOf: route.bodyOneOf } : {}),
                 },
               },
             },
