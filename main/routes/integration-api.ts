@@ -185,14 +185,49 @@ export const INTEGRATION_ROUTES: readonly Route[] = [
     idempotencyMode: 'transactional-ledger-v1',
     durableLedgerReference: 'integration_supply_posting',
     body: {
-      movement_type: { type: 'string', enum: ['receive', 'adjustment'] },
-      quantity: number,
-      unit: text,
-      currency: { type: 'string', minLength: 3, maxLength: 3 },
-      total_cost_minor: { type: 'integer', minimum: 0 },
-      credit_total_minor: { type: 'integer', minimum: 0 },
+      movement_type: {
+        type: 'string',
+        enum: ['receive', 'adjustment'],
+        description: 'receive adds a supplier delivery; adjustment records a negative supplier return',
+      },
+      quantity: {
+        type: 'number',
+        description: 'Positive for receive; negative for supplier return',
+      },
+      unit: {
+        type: 'string',
+        description: 'Must exactly match the supply base unit; implicit unit conversion is not accepted',
+      },
+      currency: {
+        type: 'string',
+        minLength: 3,
+        maxLength: 3,
+        description: 'Must match the POS tenant currency',
+      },
+      total_cost_minor: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Required for receive movements; not allowed for supplier returns',
+      },
+      credit_total_minor: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Required for supplier returns; stored as audit evidence, not an accounts-payable posting',
+      },
     },
     required: ['movement_type', 'quantity', 'unit', 'currency'],
+    bodyOneOf: [
+      {
+        properties: { movement_type: { enum: ['receive'] } },
+        required: ['total_cost_minor'],
+        not: { required: ['credit_total_minor'] },
+      },
+      {
+        properties: { movement_type: { enum: ['adjustment'] } },
+        required: ['credit_total_minor'],
+        not: { required: ['total_cost_minor'] },
+      },
+    ],
     write: (context, req) => postSupplyMovement(context, id(req), req.body),
   },
   {
