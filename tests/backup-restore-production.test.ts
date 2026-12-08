@@ -166,9 +166,7 @@ async function run() {
       v140Db.prepare(
         'INSERT INTO products (id, category_id, name, price) VALUES (?, ?, ?, ?)',
       ).run('restore-product', 'restore-category', 'Restore Product', 12.5);
-      v140Db.exec(
-        "CREATE TABLE IF NOT EXISTS _flo_meta (key TEXT PRIMARY KEY, value TEXT)",
-      );
+      v140Db.exec('CREATE TABLE IF NOT EXISTS _flo_meta (key TEXT PRIMARY KEY, value TEXT)');
       const putMeta = v140Db.prepare(
         'INSERT OR REPLACE INTO _flo_meta (key, value) VALUES (?, ?)',
       );
@@ -193,7 +191,11 @@ async function run() {
       true,
       'v140 backup restores and upgrades: ' + (v140Restore.error || ''),
     );
-    assert.equal(getCurrentSchemaVersion(), 141, 'restoring v140 migrates forward to v141');
+    assert.equal(
+      getCurrentSchemaVersion(),
+      141,
+      'restoring v140 migrates forward to v141',
+    );
     assert.deepEqual(
       fs.readFileSync(v140Backup),
       v140SourceBytes,
