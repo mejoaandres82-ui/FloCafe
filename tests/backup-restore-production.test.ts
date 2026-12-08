@@ -159,17 +159,14 @@ async function run() {
         140,
         'the migration registry builds the fixture at schema v140',
       );
-      v140Db.prepare('INSERT INTO categories (id, name) VALUES (?, ?)').run(
-        'restore-category',
-        'Restore Category',
-      );
-      v140Db.prepare(
-        'INSERT INTO products (id, category_id, name, price) VALUES (?, ?, ?, ?)',
-      ).run('restore-product', 'restore-category', 'Restore Product', 12.5);
+      v140Db
+        .prepare('INSERT INTO categories (id, name) VALUES (?, ?)')
+        .run('restore-category', 'Restore Category');
+      v140Db
+        .prepare('INSERT INTO products (id, category_id, name, price) VALUES (?, ?, ?, ?)')
+        .run('restore-product', 'restore-category', 'Restore Product', 12.5);
       v140Db.exec('CREATE TABLE IF NOT EXISTS _flo_meta (key TEXT PRIMARY KEY, value TEXT)');
-      const putMeta = v140Db.prepare(
-        'INSERT OR REPLACE INTO _flo_meta (key, value) VALUES (?, ?)',
-      );
+      const putMeta = v140Db.prepare('INSERT OR REPLACE INTO _flo_meta (key, value) VALUES (?, ?)');
       putMeta.run('schema_version', '140');
       putMeta.run('app_version', '3.16.0-test');
       putMeta.run('backup_created_at', new Date().toISOString());
@@ -191,11 +188,7 @@ async function run() {
       true,
       'v140 backup restores and upgrades: ' + (v140Restore.error || ''),
     );
-    assert.equal(
-      getCurrentSchemaVersion(),
-      141,
-      'restoring v140 migrates forward to v141',
-    );
+    assert.equal(getCurrentSchemaVersion(), 141, 'restoring v140 migrates forward to v141');
     assert.deepEqual(
       fs.readFileSync(v140Backup),
       v140SourceBytes,
