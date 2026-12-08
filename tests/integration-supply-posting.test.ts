@@ -8,6 +8,9 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const assert = require('node:assert/strict');
+const { runCrossProcessSupplyPostingAcceptance } = require(
+  './fixtures/integration-supply-posting-cross-process',
+);
 
 const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'flo-koffein-supply-posting-'));
 Module._load = function (request: string, parent: unknown, isMain: boolean) {
@@ -441,8 +444,6 @@ async function main() {
       100,
     );
 
-    const { runCrossProcessSupplyPostingAcceptance } =
-      require('./fixtures/integration-supply-posting-cross-process');
     await runCrossProcessSupplyPostingAcceptance({
       db,
       testDir,
