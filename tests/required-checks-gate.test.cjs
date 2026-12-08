@@ -3,14 +3,16 @@
 const assert = require('node:assert/strict');
 const { evaluateRequiredChecks } = require('../scripts/ci/verify-required-checks.cjs');
 
-function makeNeeds(outputs = {
-  frontend: 'true',
-  backend: 'true',
-  kds: 'false',
-  db: 'true',
-  uninstaller: 'false',
-  docs: 'false',
-}) {
+function makeNeeds(
+  outputs = {
+    frontend: 'true',
+    backend: 'true',
+    kds: 'false',
+    db: 'true',
+    uninstaller: 'false',
+    docs: 'false',
+  },
+) {
   const success = { result: 'success' };
   const skipped = { result: 'skipped' };
   return {

@@ -8,9 +8,7 @@
  */
 
 function evaluateRequiredChecks(context) {
-  const needs = context && context.needs && typeof context.needs === 'object'
-    ? context.needs
-    : {};
+  const needs = context && context.needs && typeof context.needs === 'object' ? context.needs : {};
   const errors = [];
   const checked = [];
 
@@ -46,10 +44,18 @@ function evaluateRequiredChecks(context) {
     requireResult('dependency-audit-npm', 'skipped', 'non-fork PRs use Dependency Review');
   } else {
     requireResult('dependency-review', 'skipped', 'Dependency Review only runs on pull requests');
-    requireResult('dependency-audit-npm', 'skipped', 'npm fallback audit only runs on fork pull requests');
+    requireResult(
+      'dependency-audit-npm',
+      'skipped',
+      'npm fallback audit only runs on fork pull requests',
+    );
   }
 
-  requireResult('tax-category-invariant', 'success', 'tax invariant runs independently on every CI event');
+  requireResult(
+    'tax-category-invariant',
+    'success',
+    'tax invariant runs independently on every CI event',
+  );
 
   for (const jobId of [
     'linux-baseline',
@@ -60,7 +66,9 @@ function evaluateRequiredChecks(context) {
     requireResult(
       jobId,
       coreChanged ? 'success' : 'skipped',
-      coreChanged ? 'frontend/backend/database changes require this validation' : 'no relevant path changed',
+      coreChanged
+        ? 'frontend/backend/database changes require this validation'
+        : 'no relevant path changed',
     );
   }
 
@@ -72,7 +80,9 @@ function evaluateRequiredChecks(context) {
   requireResult(
     'windows-tooling',
     isTrue('backend') ? 'success' : 'skipped',
-    isTrue('backend') ? 'backend changes require Windows contributor checks' : 'no backend path changed',
+    isTrue('backend')
+      ? 'backend changes require Windows contributor checks'
+      : 'no backend path changed',
   );
   requireResult(
     'docs-checks',
@@ -101,7 +111,16 @@ function main() {
   for (const item of result.checked) {
     const marker = item.actual === item.expected ? 'PASS' : 'BLOCK';
     console.log(
-      '[' + marker + '] ' + item.jobId + ': ' + item.actual + ' (expected ' + item.expected + ') — ' + item.reason,
+      '[' +
+        marker +
+        '] ' +
+        item.jobId +
+        ': ' +
+        item.actual +
+        ' (expected ' +
+        item.expected +
+        ') — ' +
+        item.reason,
     );
   }
 
@@ -111,7 +130,9 @@ function main() {
     process.exit(1);
   }
 
-  console.log('Required Checks Gate passed: every mandatory job succeeded and every skipped job was conditionally justified.');
+  console.log(
+    'Required Checks Gate passed: every mandatory job succeeded and every skipped job was conditionally justified.',
+  );
 }
 
 if (require.main === module) main();
