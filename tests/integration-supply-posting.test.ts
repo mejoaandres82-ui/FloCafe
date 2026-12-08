@@ -220,6 +220,36 @@ async function main() {
       currency: 'MXN',
       credit_total_minor: 2500,
     };
+    const overReturn = { ...supplierReturn, quantity: -251 };
+    expectIntegrationError(
+      () => call('return-001', overReturn),
+      409,
+      'insufficient_supply_stock',
+    );
+    assert.equal(
+      db
+        .prepare(
+          "SELECT COUNT(*) AS n FROM integration_supply_postings WHERE external_system = 'koffein' AND idempotency_key = 'return-001'",
+        )
+        .get().n,
+      0,
+      'an overstock return rejection must roll back its idempotency claim',
+    );
+    assert.equal(
+      db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?').get('supply-koffein-test')
+        .stock_quantity,
+      250,
+      'an overstock return rejection must not change stock',
+    );
+    assert.equal(
+      db
+        .prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+        .get('supply-koffein-test').n,
+      1,
+      'an overstock return rejection must not create a movement',
+    );
+
+    // The same event key remains reusable after a definite pre-write rejection.
     const returned = call('return-001', supplierReturn);
     assert.equal(returned.status, 201);
     assert.equal(returned.body.movement.movement_type, 'adjustment');
