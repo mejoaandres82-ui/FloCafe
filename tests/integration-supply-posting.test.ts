@@ -386,14 +386,14 @@ async function main() {
     assert.equal(operation['x-required-scope'], 'supplies:write');
     assert.equal(operation['x-idempotency-mode'], 'transactional-ledger-v1');
     assert.equal(operation['x-durable-ledger-reference'], 'integration_supply_posting');
-  const requestSchema = operation.requestBody.content['application/json'].schema;
-  assert.equal(requestSchema.oneOf.length, 2);
-  assert.deepEqual(requestSchema.oneOf[0].required, ['total_cost_minor']);
-  assert.deepEqual(requestSchema.oneOf[1].required, ['credit_total_minor']);
-  assert.equal(
-    requestSchema.properties.credit_total_minor.description,
-    'Required for supplier returns; stored as audit evidence, not an accounts-payable posting',
-  );
+    const requestSchema = operation.requestBody.content['application/json'].schema;
+    assert.equal(requestSchema.oneOf.length, 2);
+    assert.deepEqual(requestSchema.oneOf[0].required, ['total_cost_minor']);
+    assert.deepEqual(requestSchema.oneOf[1].required, ['credit_total_minor']);
+    assert.equal(
+      requestSchema.properties.credit_total_minor.description,
+      'Required for supplier returns; stored as audit evidence, not an accounts-payable posting',
+    );
 
     const httpReceipt = {
       movement_type: 'receive',
