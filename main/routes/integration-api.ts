@@ -188,7 +188,8 @@ export const INTEGRATION_ROUTES: readonly Route[] = [
       movement_type: {
         type: 'string',
         enum: ['receive', 'adjustment'],
-        description: 'receive adds a supplier delivery; adjustment records a negative supplier return',
+        description:
+          'receive adds a supplier delivery; adjustment records a negative supplier return',
       },
       quantity: {
         type: 'number',
@@ -196,7 +197,8 @@ export const INTEGRATION_ROUTES: readonly Route[] = [
       },
       unit: {
         type: 'string',
-        description: 'Must exactly match the supply base unit; implicit unit conversion is not accepted',
+        description:
+          'Must exactly match the supply base unit; implicit unit conversion is not accepted',
       },
       currency: {
         type: 'string',
@@ -212,7 +214,8 @@ export const INTEGRATION_ROUTES: readonly Route[] = [
       credit_total_minor: {
         type: 'integer',
         minimum: 0,
-        description: 'Required for supplier returns; stored as audit evidence, not an accounts-payable posting',
+        description:
+          'Required for supplier returns; stored as audit evidence, not an accounts-payable posting',
       },
     },
     required: ['movement_type', 'quantity', 'unit', 'currency'],
