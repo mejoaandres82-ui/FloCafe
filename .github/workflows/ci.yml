@@ -534,80 +534,30 @@ jobs:
   # required checks.
   required-checks-gate:
     name: Required Checks Gate
-    needs: [changes, linux-baseline, e2e-playwright, windows-uninstaller]
+    # This is the single status intended for the main-branch ruleset. It must
+    # wait for every validation domain and independently validate conditional
+    # skips rather than trusting a short subset of upstream jobs.
+    needs:
+      - changes
+      - dependency-review
+      - dependency-audit-npm
+      - tax-category-invariant
+      - linux-baseline
+      - linux-tests
+      - e2e-playwright
+      - native-e2e-playwright
+      - windows-uninstaller
+      - windows-tooling
+      - docs-checks
     if: always()
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    env:
-      GH_TOKEN: ${{ github.token }}
-      # The ref whose runs compete with this one under `concurrency`: the
-      # pull request's source branch, or the pushed branch for a push event.
-      CONCURRENCY_BRANCH: ${{ github.head_ref || github.ref_name }}
+    timeout-minutes: 3
     steps:
-      - name: Verify no required job actually failed
-        run: |
-          # `changes` must actually succeed: its dependents reporting
-          # "skipped" is only trustworthy when it did.
-          offenders=""
-          changes_result="${{ needs.changes.result }}"
-          if [ "$changes_result" != "success" ]; then
-            offenders="$changes_result"
-          fi
-          for result in "${{ needs.linux-baseline.result }}" "${{ needs.e2e-playwright.result }}" "${{ needs.windows-uninstaller.result }}"; do
-            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
-              offenders="$offenders $result"
-            fi
-          done
-          if [ -z "$offenders" ]; then
-            exit 0
-          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-          # Only a newer push on the same ref explains a whole run of
-          # cancellations, so it is the one case worth naming. Any actual
-          # failure in the run keeps the ordinary failure report.
-          cancelled_only=true
-          for result in $offenders; do
-            if [ "$result" != "cancelled" ]; then
-              cancelled_only=false
-            fi
-          done
-          runs_json="$RUNNER_TEMP/required-checks-runs.json"
-          if [ "$cancelled_only" = true ] \
-            && gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=$CONCURRENCY_BRANCH&per_page=20" > "$runs_json"; then
-            # The newest run on this ref other than this one is the push that
-            # superseded it. A re-run of an older run is not: its run number is
-            # lower, and a re-run of this run keeps the same id.
-            newer_push="$(node - "$runs_json" "$GITHUB_RUN_ID" "$GITHUB_RUN_NUMBER" "$CONCURRENCY_BRANCH" <<'NODE'
-          const fs = require('node:fs');
-          const [, , file, runId, runNumber, branch] = process.argv;
-          let payload = {};
-          try {
-            payload = JSON.parse(fs.readFileSync(file, 'utf8'));
-          } catch {
-            process.exit(0);
-          }
-          const newer = (payload.workflow_runs || [])
-            .filter((run) => run.head_branch === branch && String(run.id) !== runId && run.run_number > Number(runNumber))
-            .sort((a, b) => b.run_number - a.run_number)[0];
-          if (newer) console.log(`${newer.head_sha} ${newer.html_url}`);
-          NODE
-          )"
-            if [ -n "$newer_push" ]; then
-              echo "::notice::Superseded: a newer push to $CONCURRENCY_BRANCH (${newer_push%% *}) cancelled this run's required checks mid-flight, so nothing here failed."
-              echo "::error::This push was superseded by a newer push and never reported its required checks, so the gate still fails. Read the newer run instead: ${newer_push#* }"
-              exit 1
-            fi
-          fi
-
-          # Report the blocking status, exactly as before. `changes` leads
-          # because its dependents' "skipped" status is only trustworthy when
-          # it succeeded.
-          if [ "$changes_result" != "success" ]; then
-            echo "::error::Path Filtering did not succeed (status: $changes_result); its dependents' skipped status cannot be trusted."
-            exit 1
-          fi
-          for result in $offenders; do
-            echo "::error::A required job did not succeed (status: $result)."
-            break
-          done
-          exit 1
+      - name: Verify the complete required-check graph
+        run: node scripts/ci/verify-required-checks.cjs
+        env:
+          REQUIRED_CHECKS_CONTEXT: ${{ toJSON(needs) }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_REPOSITORY_FORK: ${{ github.event.repository.fork }}
