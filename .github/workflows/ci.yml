@@ -158,6 +158,26 @@ jobs:
 
       # Authoritative formatting gate: the whole touched file, against the pull request base
       # (or the pushed range), so legacy formatting debt outside the change stays out of scope.
+      # Temporary diagnostic: run the canonical root Oxfmt writer and print its diff.
+      # Remove this step after copying the formatter's exact output into the branch.
+      - name: TEMPORARY Oxfmt canonical output for v140 restore fixture
+        run: |
+          node - <<'NODE'
+          const { spawnSync } = require('node:child_process');
+          const scope = require('./scripts/oxc/scope.cjs');
+          const pkg = scope.packageByName('root');
+          const invocation = scope.oxfmtInvocation(pkg, ['tests/backup-restore-production.test.ts'], { mode: 'write' });
+          const result = spawnSync(invocation.command, invocation.args, {
+            cwd: invocation.cwd,
+            encoding: 'utf8',
+            maxBuffer: 64 * 1024 * 1024,
+          });
+          process.stdout.write(result.stdout || '');
+          process.stderr.write(result.stderr || '');
+          if (result.status !== 0) process.exit(result.status || 1);
+          NODE
+          git diff -- tests/backup-restore-production.test.ts
+
       - name: Frontend lint, formatting, and lint warning budget
         run: |
           (cd frontend && npm run lint) &
