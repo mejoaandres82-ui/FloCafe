@@ -5,18 +5,19 @@ on:
     branches: [main]
     paths:
       - "main/routes/integration-api.ts"
+      - "frontend/src/components/settings/integrations/**"
       - "main/services/integrations/**"
-      - "main/db/**"
+      - "main/db.ts"
       - "shared/integrations.ts"
+      - "shared/audit.ts"
       - "package.json"
       - "package-lock.json"
-      - ".github/workflows/flocafe-integration-build.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: flocafe-integration-build-main
+  group: flocafe-integration-build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
