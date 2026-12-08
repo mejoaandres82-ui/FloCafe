@@ -8,8 +8,6 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const assert = require('node:assert/strict');
-const { spawn } = require('node:child_process');
-const { pathToFileURL } = require('node:url');
 
 const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'flo-koffein-supply-posting-'));
 Module._load = function (request: string, parent: unknown, isMain: boolean) {
@@ -443,166 +441,14 @@ async function main() {
       100,
     );
 
-    // Repeat the idempotency race from two independent Electron processes.
-    const processSupplyId = 'supply-process-test';
-    db.prepare(`
-      INSERT INTO supplies (
-        id, name, base_unit, stock_quantity, is_active, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, 1, ?, ?)
-    `).run(processSupplyId, 'Koffein Cross-process Test', 'ml', 0, now(), now());
-
-    const processBody = {
-      movement_type: 'receive',
-      quantity: 25,
-      unit: 'ml',
-      currency: 'MXN',
-      total_cost_minor: 500,
-    };
-    const barrierDir = path.join(testDir, 'cross-process-barrier');
-    fs.mkdirSync(barrierDir, { recursive: true });
-    const workerPath = path.join(
-      __dirname,
-      'fixtures',
-      'integration-supply-posting-worker.ts',
-    );
-    const tsxLoader = pathToFileURL(require.resolve('tsx')).href;
-    const registerTsx = path.resolve(__dirname, 'register-tsx.cjs');
-    const workerEnv = {
-      ...process.env,
-      ELECTRON_RUN_AS_NODE: '1',
-      NODE_ENV: 'test',
-      FLO_E2E_DB_PATH: path.join(testDir, 'flo.db'),
-      FLO_KOFFEIN_TEST_DATA_DIR: testDir,
-    };
-
-    function launchWorker(workerId: string) {
-      const child = spawn(
-        process.execPath,
-        [
-          '--import',
-          tsxLoader,
-          '-r',
-          registerTsx,
-          workerPath,
-          workerId,
-          barrierDir,
-          processSupplyId,
-          owner.userId,
-          JSON.stringify(processBody),
-          'process-supply-001',
-        ],
-        { env: workerEnv, stdio: ['ignore', 'pipe', 'pipe'] },
-      );
-      let stdout = '';
-      let stderr = '';
-      let closed = false;
-      child.stdout.on('data', (chunk: Buffer) => {
-        stdout += chunk.toString();
-      });
-      child.stderr.on('data', (chunk: Buffer) => {
-        stderr += chunk.toString();
-      });
-      const completed = new Promise<{
-        code: number | null;
-        signal: string | null;
-        stdout: string;
-        stderr: string;
-      }>((resolve, reject) => {
-        child.once('error', reject);
-        child.once('close', (code, signal) => {
-          closed = true;
-          resolve({ code, signal, stdout, stderr });
-        });
-      });
-      return {
-        child,
-        completed,
-        hasClosed: () => closed,
-      };
-    }
-
-    function waitUntil(predicate: () => boolean, description: string) {
-      const started = Date.now();
-      while (!predicate() && Date.now() - started < 20_000) {
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
-      }
-      assert.ok(predicate(), 'timed out waiting for ' + description);
-    }
-
-    const processWorkers = [
-      launchWorker('process-a'),
-      launchWorker('process-b'),
-    ];
-    try {
-      const readyPaths = ['process-a', 'process-b'].map((workerId) =>
-        path.join(barrierDir, workerId + '.ready'),
-      );
-      waitUntil(
-        () =>
-          readyPaths.every((readyPath) => fs.existsSync(readyPath)) ||
-          processWorkers.some((worker) => worker.hasClosed()),
-        'both independent SQLite workers to initialize',
-      );
-      assert.ok(
-        readyPaths.every((readyPath) => fs.existsSync(readyPath)),
-        'both worker processes initialized before the race: ' +
-          processWorkers.map((worker) => worker.hasClosed()).join(', '),
-      );
-      fs.writeFileSync(path.join(barrierDir, 'go'), 'start');
-      const processResults = await Promise.all(
-        processWorkers.map((worker) => worker.completed),
-      );
-      for (const result of processResults) {
-        assert.equal(
-          result.code,
-          0,
-          'worker exited cleanly; stderr: ' + result.stderr,
-        );
-        const marker = result.stdout
-          .split(/\r?\n/)
-          .find((line) => line.startsWith('KOFFEIN_WORKER_RESULT='));
-        assert.ok(
-          marker,
-          'worker returned a result marker; stdout: ' + result.stdout,
-        );
-      }
-      const parsedResults = processResults.map((result) => {
-        const marker = result.stdout
-          .split(/\r?\n/)
-          .find((line) => line.startsWith('KOFFEIN_WORKER_RESULT='))!;
-        return JSON.parse(marker.slice('KOFFEIN_WORKER_RESULT='.length));
-      });
-      assert.deepEqual(
-        parsedResults.map((result) => result.status),
-        [201, 201],
-      );
-      assert.equal(
-        parsedResults.filter((result) => result.replayed).length,
-        1,
-      );
-      assert.deepEqual(parsedResults[0].body, parsedResults[1].body);
-      assert.equal(
-        db
-          .prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
-          .get(processSupplyId).n,
-        1,
-      );
-      assert.equal(
-        db
-          .prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
-          .get(processSupplyId).stock_quantity,
-        25,
-      );
-    } finally {
-      for (const worker of processWorkers) {
-        if (
-          worker.child.exitCode === null &&
-          worker.child.signalCode === null
-        ) {
-          worker.child.kill();
-        }
-      }
-    }
+    const { runCrossProcessSupplyPostingAcceptance } =
+      require('./fixtures/integration-supply-posting-cross-process');
+    await runCrossProcessSupplyPostingAcceptance({
+      db,
+      testDir,
+      ownerUserId: owner.userId,
+      now,
+    });
     console.log(
       'Koffein supply posting acceptance passed (SQLite, HTTP, idempotency, rollback).',
     );
