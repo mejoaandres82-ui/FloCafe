@@ -460,7 +460,11 @@ async function main() {
     };
     const barrierDir = path.join(testDir, 'cross-process-barrier');
     fs.mkdirSync(barrierDir, { recursive: true });
-    const workerPath = path.join(__dirname, 'fixtures', 'integration-supply-posting-worker.ts');
+    const workerPath = path.join(
+      __dirname,
+      'fixtures',
+      'integration-supply-posting-worker.ts',
+    );
     const tsxLoader = pathToFileURL(require.resolve('tsx')).href;
     const registerTsx = path.resolve(__dirname, 'register-tsx.cjs');
     const workerEnv = {
@@ -510,7 +514,11 @@ async function main() {
           resolve({ code, signal, stdout, stderr });
         });
       });
-      return { child, completed, hasClosed: () => closed };
+      return {
+        child,
+        completed,
+        hasClosed: () => closed,
+      };
     }
 
     function waitUntil(predicate: () => boolean, description: string) {
@@ -521,13 +529,17 @@ async function main() {
       assert.ok(predicate(), 'timed out waiting for ' + description);
     }
 
-    const processWorkers = [launchWorker('process-a'), launchWorker('process-b')];
+    const processWorkers = [
+      launchWorker('process-a'),
+      launchWorker('process-b'),
+    ];
     try {
       const readyPaths = ['process-a', 'process-b'].map((workerId) =>
         path.join(barrierDir, workerId + '.ready'),
       );
       waitUntil(
-        () => readyPaths.every((readyPath) => fs.existsSync(readyPath)) ||
+        () =>
+          readyPaths.every((readyPath) => fs.existsSync(readyPath)) ||
           processWorkers.some((worker) => worker.hasClosed()),
         'both independent SQLite workers to initialize',
       );
@@ -537,13 +549,22 @@ async function main() {
           processWorkers.map((worker) => worker.hasClosed()).join(', '),
       );
       fs.writeFileSync(path.join(barrierDir, 'go'), 'start');
-      const processResults = await Promise.all(processWorkers.map((worker) => worker.completed));
+      const processResults = await Promise.all(
+        processWorkers.map((worker) => worker.completed),
+      );
       for (const result of processResults) {
-        assert.equal(result.code, 0, 'worker exited cleanly; stderr: ' + result.stderr);
+        assert.equal(
+          result.code,
+          0,
+          'worker exited cleanly; stderr: ' + result.stderr,
+        );
         const marker = result.stdout
           .split(/\r?\n/)
           .find((line) => line.startsWith('KOFFEIN_WORKER_RESULT='));
-        assert.ok(marker, 'worker returned a result marker; stdout: ' + result.stdout);
+        assert.ok(
+          marker,
+          'worker returned a result marker; stdout: ' + result.stdout,
+        );
       }
       const parsedResults = processResults.map((result) => {
         const marker = result.stdout
@@ -551,25 +572,40 @@ async function main() {
           .find((line) => line.startsWith('KOFFEIN_WORKER_RESULT='))!;
         return JSON.parse(marker.slice('KOFFEIN_WORKER_RESULT='.length));
       });
-      assert.deepEqual(parsedResults.map((result) => result.status), [201, 201]);
-      assert.equal(parsedResults.filter((result) => result.replayed).length, 1);
+      assert.deepEqual(
+        parsedResults.map((result) => result.status),
+        [201, 201],
+      );
+      assert.equal(
+        parsedResults.filter((result) => result.replayed).length,
+        1,
+      );
       assert.deepEqual(parsedResults[0].body, parsedResults[1].body);
       assert.equal(
-        db.prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
+        db
+          .prepare('SELECT COUNT(*) AS n FROM supply_movements WHERE supply_id = ?')
           .get(processSupplyId).n,
         1,
       );
       assert.equal(
-        db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+        db
+          .prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
           .get(processSupplyId).stock_quantity,
         25,
       );
     } finally {
       for (const worker of processWorkers) {
-        if (worker.child.exitCode === null && worker.child.signalCode === null) worker.child.kill();
+        if (
+          worker.child.exitCode === null &&
+          worker.child.signalCode === null
+        ) {
+          worker.child.kill();
+        }
       }
     }
-    console.log('Koffein supply posting acceptance passed (SQLite, HTTP, idempotency, rollback).');
+    console.log(
+      'Koffein supply posting acceptance passed (SQLite, HTTP, idempotency, rollback).',
+    );
   } finally {
     if (serverStarted) {
       try {
