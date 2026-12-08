@@ -143,6 +143,54 @@ async function run() {
     const currentVersion = getCurrentSchemaVersion();
     const { path: sameSchemaBackup } = await createBackup();
 
+    assert.equal(currentVersion, 141, 'the current database schema includes supply-posting migration v141');
+
+    // Build an isolated v140 backup by removing only the objects introduced in v141.
+    const v140Backup = path.join(testDir, 'flo-v140-before-supply-postings.db');
+    fs.copyFileSync(sameSchemaBackup, v140Backup);
+    const v140Db = new Database(v140Backup);
+    v140Db.pragma('foreign_keys = OFF');
+    v140Db.exec(
+      'DROP INDEX IF EXISTS idx_supply_movements_integration_posting_reference; ' +
+        'DROP TABLE IF EXISTS integration_supply_postings;',
+    );
+    v140Db.prepare("UPDATE _flo_meta SET value = '140' WHERE key = 'schema_version'").run();
+    v140Db.pragma('user_version = 140');
+    v140Db.close();
+
+    assert.equal(getSchemaVersionFromBackup(v140Backup), 140, 'the prepared backup is recognized as schema v140');
+    const v140Restore = restoreBackup(v140Backup, true);
+    assert.equal(v140Restore.success, true, 'v140 backup restores and upgrades: ' + (v140Restore.error || ''));
+    assert.equal(getCurrentSchemaVersion(), 141, 'restoring v140 migrates forward to v141');
+    assert.equal(
+      getDatabase()
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'integration_supply_postings'")
+        .get()?.name,
+      'integration_supply_postings',
+      'the v141 idempotency ledger exists after restoring v140',
+    );
+    assert.equal(
+      getDatabase()
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_supply_movements_integration_posting_reference'")
+        .get()?.name,
+      'idx_supply_movements_integration_posting_reference',
+      'the v141 unique movement reference index exists after restoring v140',
+    );
+    assert.deepEqual(
+      getDatabase().pragma('integrity_check'),
+      [{ integrity_check: 'ok' }],
+      'integrity_check passes after the v140 to v141 restore upgrade',
+    );
+    assert.deepEqual(
+      getDatabase().pragma('foreign_key_check'),
+      [],
+      'foreign_key_check is clean after the v140 to v141 restore upgrade',
+    );
+    assert.ok(
+      getDatabase().prepare("SELECT id FROM products WHERE id = 'restore-product'").get(),
+      'business data survives the v140 restore upgrade',
+    );
+
     for (const missing of ['table', 'row'] as const) {
       const legacyPath = path.join(testDir, `same-schema-without-meta-${missing}.db`);
       fs.copyFileSync(sameSchemaBackup, legacyPath);
