@@ -9,6 +9,7 @@ export type ApiRoute = {
   query?: readonly string[];
   body?: Record<string, object>;
   required?: readonly string[];
+  bodyOneOf?: readonly Record<string, unknown>[];
   idempotencyMode?: 'transactional-ledger-v1';
   durableLedgerReference?: 'integration_supply_posting';
 };
@@ -50,6 +51,7 @@ function operation(route: ApiRoute) {
                   additionalProperties: false,
                   properties: route.body,
                   ...(route.required ? { required: route.required } : {}),
+                  ...(route.bodyOneOf ? { oneOf: route.bodyOneOf } : {}),
                 },
               },
             },
