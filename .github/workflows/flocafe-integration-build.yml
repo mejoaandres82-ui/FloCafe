@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: flocafe-integration-build-\${{ github.sha }}
+  group: flocafe-integration-build-main
   cancel-in-progress: false
 
 jobs:
