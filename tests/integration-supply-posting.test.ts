@@ -221,11 +221,7 @@ async function main() {
       credit_total_minor: 2500,
     };
     const overReturn = { ...supplierReturn, quantity: -251 };
-    expectIntegrationError(
-      () => call('return-001', overReturn),
-      409,
-      'insufficient_supply_stock',
-    );
+    expectIntegrationError(() => call('return-001', overReturn), 409, 'insufficient_supply_stock');
     assert.equal(
       db
         .prepare(
