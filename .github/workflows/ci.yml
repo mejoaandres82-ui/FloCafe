@@ -156,12 +156,6 @@ jobs:
         working-directory: frontend
         run: npm ci
 
-      # TEMPORARY FORMAT DIAGNOSTIC — remove after applying the printed patch.
-      - name: Diagnose Oxfmt output for Koffein supply acceptance test
-        run: |
-          npx oxfmt --write -- tests/integration-supply-posting.test.ts
-          git --no-pager diff -- tests/integration-supply-posting.test.ts
-
       # Authoritative formatting gate: the whole touched file, against the pull request base
       # (or the pushed range), so legacy formatting debt outside the change stays out of scope.
       - name: Frontend lint, formatting, and lint warning budget
