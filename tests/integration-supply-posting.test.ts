@@ -445,9 +445,11 @@ async function main() {
 
     // Repeat the idempotency race from two independent Electron processes.
     const processSupplyId = 'supply-process-test';
-    db.prepare(
-      'INSERT INTO supplies (id, name, base_unit, stock_quantity, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?)',
-    ).run(processSupplyId, 'Koffein Cross-process Test', 'ml', 0, now(), now());
+    db.prepare(`
+      INSERT INTO supplies (
+        id, name, base_unit, stock_quantity, is_active, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, 1, ?, ?)
+    `).run(processSupplyId, 'Koffein Cross-process Test', 'ml', 0, now(), now());
 
     const processBody = {
       movement_type: 'receive',
