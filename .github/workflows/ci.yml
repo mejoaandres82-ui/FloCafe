@@ -156,6 +156,25 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Generate canonical Oxfmt files (temporary repair diagnostic)
+        run: |
+          npx oxfmt --write -- scripts/ci/verify-required-checks.cjs tests/required-checks-gate.test.cjs
+          mkdir -p "$RUNNER_TEMP/oxfmt-canonical/scripts/ci" "$RUNNER_TEMP/oxfmt-canonical/tests"
+          cp scripts/ci/verify-required-checks.cjs "$RUNNER_TEMP/oxfmt-canonical/scripts/ci/"
+          cp tests/required-checks-gate.test.cjs "$RUNNER_TEMP/oxfmt-canonical/tests/"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        name: Upload canonical Oxfmt diagnostic files
+        if: always()
+        with:
+          name: oxfmt-canonical-diagnostic
+          path: ${{ runner.temp }}/oxfmt-canonical/
+          retention-days: 2
+
+      - name: Keep temporary formatter diagnostic from passing CI
+        run: |
+          git diff --exit-code -- scripts/ci/verify-required-checks.cjs tests/required-checks-gate.test.cjs
+
       # Authoritative formatting gate: the whole touched file, against the pull request base
       # (or the pushed range), so legacy formatting debt outside the change stays out of scope.
       - name: Frontend lint, formatting, and lint warning budget
