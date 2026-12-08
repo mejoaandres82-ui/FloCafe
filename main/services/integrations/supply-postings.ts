@@ -13,6 +13,7 @@ import { getSupply, recordSupplyMovement, SupplyServiceError } from '../supplies
 import { IntegrationError } from './errors';
 import { objectInput, textInput } from './input';
 import { requestFingerprint } from './idempotency';
+import { convertQuantity } from '../units';
 import type { WriteContext } from './orders';
 
 const REFERENCE_TYPE = 'integration_supply_posting';
@@ -229,6 +230,23 @@ export function postSupplyMovement(
           supplied_unit: unit,
         },
       );
+    }
+
+    if (movementType === 'adjustment') {
+      const returnQuantity = Math.abs(convertQuantity(quantity, unit, supply.base_unit));
+      const availableQuantity = Number(supply.stock_quantity);
+      if (returnQuantity > availableQuantity) {
+        throw new IntegrationError(
+          409,
+          'insufficient_supply_stock',
+          'Supplier return quantity exceeds the available supply stock',
+          {
+            available_quantity: availableQuantity,
+            return_quantity: returnQuantity,
+            unit: supply.base_unit,
+          },
+        );
+      }
     }
 
     let totalCost: number | undefined;
