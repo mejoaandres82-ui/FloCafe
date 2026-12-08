@@ -447,7 +447,8 @@
     "smol-toml": "^1.9.0",
     "tar@>=7.0.0 <8.0.2": "^8.1.0",
     "node-gyp": "git+https://github.com/nodejs/node-gyp.git#d2ba4e579a29750fbbc80f3e47d856bb3a6e8f25",
-    "undici@>=7 <8": "^7.29.1"
+    "undici@>=7 <8": "^7.29.1",
+    "unzipper": "^0.12.5"
   },
   "devDependencies": {
     "@electron/rebuild": "^4.2.1",
